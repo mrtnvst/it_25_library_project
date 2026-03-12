@@ -3,6 +3,8 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from models.book import Book
+
 
 class BookFormPanel(ttk.LabelFrame):
     """Kuvab raamatu lisamise ja otsingu sisestusväljad."""
@@ -17,6 +19,7 @@ class BookFormPanel(ttk.LabelFrame):
         self.genre_var = tk.StringVar()
         self.search_var = tk.StringVar()
         self.status_filter_var = tk.StringVar(value="Kõik")
+        self.genre_filter_var = tk.StringVar(value="Kõik")
 
         self.columnconfigure(1, weight=1)
         self._build_widgets()
@@ -38,12 +41,27 @@ class BookFormPanel(ttk.LabelFrame):
         """Tagastab valitud staatusefiltri."""
         return self.status_filter_var.get()
 
+    def get_genre_filter(self) -> str:
+        """Tagastab valitud žanrifiltri."""
+        return self.genre_filter_var.get()
+
+    def populate_form(self, book: Book) -> None:
+        """Täidab vormi valitud raamatu andmetega."""
+        self.title_var.set(book.title)
+        self.author_var.set(book.author)
+        self.year_var.set(str(book.year))
+        self.genre_var.set(book.genre)
+
     def clear_form(self) -> None:
         """Tühjendab raamatu lisamise vormi väljad."""
         self.title_var.set("")
         self.author_var.set("")
         self.year_var.set("")
         self.genre_var.set("")
+
+    def update_genre_filter_options(self, genres: list[str]) -> None:
+        """Uuendab žanrifiltri valikuid."""
+        self.genre_box["values"] = ["Kõik"] + genres
 
     def _build_widgets(self) -> None:
         """Paigutab vormi nähtavad komponendid aknasse."""
@@ -73,3 +91,12 @@ class BookFormPanel(ttk.LabelFrame):
             values=("Kõik", "Kohal", "Väljas"),
         )
         self.status_box.grid(row=6, column=1, sticky="ew", padx=8, pady=6)
+
+        ttk.Label(self, text="Žanr (filter):").grid(row=7, column=0, sticky="w", padx=8, pady=6)
+        self.genre_box = ttk.Combobox(
+            self,
+            textvariable=self.genre_filter_var,
+            state="readonly",
+            values=["Kõik"],
+        )
+        self.genre_box.grid(row=7, column=1, sticky="ew", padx=8, pady=6)

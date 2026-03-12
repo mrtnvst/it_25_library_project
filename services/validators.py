@@ -1,4 +1,19 @@
-def validate_book_input(title: str, author: str, year_text: str, genre: str) -> tuple[bool, str]:
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.book import Book
+
+
+def validate_book_input(
+    title: str,
+    author: str,
+    year_text: str,
+    genre: str,
+    books: list[Book],
+    book_id: int | None = None,
+) -> tuple[bool, str]:
     """Kontrollib, kas raamatu sisestusväljad sisaldavad sobivaid väärtusi."""
 
     title = title.strip()
@@ -27,5 +42,9 @@ def validate_book_input(title: str, author: str, year_text: str, genre: str) -> 
         return False, "Autori nimi on liiga pikk."
     if len(genre) > 40:
         return False, "Žanri väärtus on liiga pikk."
+
+    for book in books:
+        if book.title.casefold() == title.casefold() and book.id != book_id:
+            return False, "Sellise pealkirjaga raamat on juba olemas."
 
     return True, ""
